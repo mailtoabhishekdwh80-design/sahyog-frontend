@@ -1073,6 +1073,9 @@ export default function WorkspaceShell() {
               { icon:'📋', label:'Compliance', action: () => window.location.href='/compliance' },
               { icon:'🏢', label:'Enterprise', action: () => window.location.href='/enterprise' },
               { icon:'🧭', label:'Enterprise console', action: () => window.location.href='/enterprise-console/sso' },
+              { icon:'✦', label:'AI & Project intelligence', action: () => window.location.href='/enterprise-console/ai-assistant' },
+              { icon:'📊', label:'Project analytics', action: () => window.location.href='/enterprise-console/analytics' },
+              { icon:'✓', label:'Action items', action: () => window.location.href='/enterprise-console/action-items' },
               { icon:'📱', label:'WhatsApp setup', action: () => window.location.href='/settings' },
             ].map((item, i) => (
               <button key={i} onClick={item.action}
