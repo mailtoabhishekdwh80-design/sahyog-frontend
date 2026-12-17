@@ -1546,7 +1546,7 @@ export default function WorkspaceShell() {
                         <span style={{fontSize:15,fontWeight:700,color:'#0F172A'}}>{msg.sender_name}</span>
                         <span style={{fontSize:13,color:'#0F172A'}}>{new Date(msg.sent_at).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})}</span>
                       </div>
-                      <div style={{fontSize:15,color:'#0F172A',lineHeight:1.5}} dangerouslySetInnerHTML={{__html: renderMessage(msg.content).html || msg.content}} />
+                      <div style={{fontSize:15,color:'#0F172A',lineHeight:1.5}} dangerouslySetInnerHTML={{__html: renderMessage(msg.content).html || escapeHtml(msg.content)}} />
                       {/* Read receipts - show on last message sent by me */}
                       {isMe && isLast && (
                         <div style={{fontSize:12,color: onlineUsers.has(activeDM.other_id) ? '#4F46E5' : '#64748B',marginTop:2,textAlign:'right'}}>
@@ -1604,7 +1604,7 @@ export default function WorkspaceShell() {
                   <span style={{fontSize:15,fontWeight:700,color:'#0F172A'}}>{threadMsg.sender_name}</span>
                   <span style={{fontSize:13,color:'#0F172A'}}>{new Date(threadMsg.sent_at).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})}</span>
                 </div>
-                <div style={{fontSize:15,color:'#0F172A',lineHeight:1.5}} dangerouslySetInnerHTML={{__html: renderMessage(threadMsg.content).html || threadMsg.content}} />
+                <div style={{fontSize:15,color:'#0F172A',lineHeight:1.5}} dangerouslySetInnerHTML={{__html: renderMessage(threadMsg.content).html || escapeHtml(threadMsg.content)}} />
               </div>
             </div>
             {threadMessages.map(r => (
@@ -1617,7 +1617,7 @@ export default function WorkspaceShell() {
                     <span style={{fontSize:14,fontWeight:700,color:'#0F172A'}}>{r.sender_name}</span>
                     <span style={{fontSize:12,color:'#0F172A'}}>{new Date(r.sent_at).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})}</span>
                   </div>
-                  <div style={{fontSize:14,color:'#0F172A',lineHeight:1.5}} dangerouslySetInnerHTML={{__html: renderMessage(r.content).html || r.content}} />
+                  <div style={{fontSize:14,color:'#0F172A',lineHeight:1.5}} dangerouslySetInnerHTML={{__html: renderMessage(r.content).html || escapeHtml(r.content)}} />
                 </div>
               </div>
             ))}
