@@ -163,6 +163,8 @@ export default function AppSidebar(props: {
         <Item icon="shield" label="Compliance" onClick={h.compliance} />
         <Item icon="grid" label="Enterprise" onClick={h.enterprise} />
         <Item icon="board" label="Enterprise console" onClick={h.enterpriseConsole} />
+        <Item icon="shield" label="DLP policies" active={props.activeView === 'dlp' && !inChat} onClick={h.dlp} />
+        <Item icon="tag" label="Data classification" active={props.activeView === 'classification' && !inChat} onClick={h.classification} />
       </div>
 
       {/* user card */}

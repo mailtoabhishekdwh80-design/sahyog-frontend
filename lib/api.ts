@@ -374,6 +374,21 @@ export const api = {
   recentActivity:   () => apiFetch('/users/me/activity'),
   dashboardStats:   () => apiFetch('/users/me/dashboard'),
 
+  // Governance: DLP + data classification (owners/admins)
+  dlpDetectors:     () => apiFetch('/admin/dlp/detectors'),
+  dlpPolicies:      () => apiFetch('/admin/dlp/policies'),
+  createDlpPolicy:  (body: any) => apiFetch('/admin/dlp/policies', { method: 'POST', body: JSON.stringify(body) }),
+  updateDlpPolicy:  (id: string, body: any) => apiFetch('/admin/dlp/policies/' + id, { method: 'PATCH', body: JSON.stringify(body) }),
+  deleteDlpPolicy:  (id: string) => apiFetch('/admin/dlp/policies/' + id, { method: 'DELETE' }),
+  dlpTest:          (text: string, policyId?: string) => apiFetch('/admin/dlp/test', { method: 'POST', body: JSON.stringify({ text, policyId }) }),
+  dlpIncidents:     (limit = 50) => apiFetch('/admin/dlp/incidents?limit=' + limit),
+  classLabels:      () => apiFetch('/admin/classification/labels'),
+  createClassLabel: (body: any) => apiFetch('/admin/classification/labels', { method: 'POST', body: JSON.stringify(body) }),
+  updateClassLabel: (id: string, body: any) => apiFetch('/admin/classification/labels/' + id, { method: 'PATCH', body: JSON.stringify(body) }),
+  deleteClassLabel: (id: string) => apiFetch('/admin/classification/labels/' + id, { method: 'DELETE' }),
+  classItems:       (type: string, q = '', unclassified = false) => apiFetch('/admin/classification/items?type=' + type + '&q=' + encodeURIComponent(q) + (unclassified ? '&unclassified=1' : '')),
+  classAssign:      (body: any) => apiFetch('/admin/classification/assign', { method: 'PUT', body: JSON.stringify(body) }),
+
   // Project management (milestones + analytics)
   milestones:       (boardId?: string) => apiFetch('/projects/milestones' + (boardId ? '?boardId=' + encodeURIComponent(boardId) : '')),
   milestone:        (id: string) => apiFetch('/projects/milestones/' + id),
