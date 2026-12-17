@@ -21,6 +21,22 @@ type Board     = { id: string; name: string };
 type Message = { id: string; content: string; sender_name: string; sender_id: string; sent_at: string; is_edited?: boolean; is_pinned?: boolean; reply_count?: number; reactions?: Record<string, number>; channel_id?: string; };
 
 // ── Helpers ───────────────────────────────────────────────────
+// Escape untrusted message text before adding the small set of supported formatting tags.
+// This keeps user-supplied HTML inert when the formatted message is rendered as HTML.
+function escapeHtml(value: string) {
+  const entities: Record<string, string> = {
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+  };
+  return value.replace(/[&<>"']/g, (char) => entities[char]);
+}
+function isSafeHttpUrl(value: string) {
+  try {
+    const parsed = new URL(value);
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+  } catch {
+    return false;
+  }
+}
 function parseMentions(content: string) {
   return content.replace(/@(\w+)/g, '<span style="color:#34D399;font-weight:600">@$1</span>');
 }
@@ -35,15 +51,16 @@ function renderMessage(content: string) {
   const fileMatch = content.match(/^\[(image|file):(.+?)\]\((.+?)\)$/);
   if (fileMatch) {
     const [, type, name, url] = fileMatch;
+    if (!isSafeHttpUrl(url)) return { isFile: false, html: formatContent(parseMentions(escapeHtml(content))) };
     if (type === 'image') return { isFile: true, isImage: true, name, url };
     return { isFile: true, isImage: false, name, url };
   }
   // Detect GIF/image URLs sent directly
   if (/^https?:\/\/.+\.(gif|jpg|jpeg|png|webp)(\?.*)?$/i.test(content.trim()) ||
-      content.includes('giphy.com') || content.includes('tenor.com')) {
+      ((content.includes('giphy.com') || content.includes('tenor.com')) && isSafeHttpUrl(content.trim()))) {
     return { isFile: true, isImage: true, name: 'GIF', url: content.trim() };
   }
-  return { isFile: false, html: formatContent(parseMentions(content)) };
+  return { isFile: false, html: formatContent(parseMentions(escapeHtml(content))) };
 }
 
 // ── Main Component ────────────────────────────────────────────
@@ -1530,7 +1547,7 @@ export default function WorkspaceShell() {
                         <span style={{fontSize:15,fontWeight:700,color:'#0F172A'}}>{msg.sender_name}</span>
                         <span style={{fontSize:13,color:'#0F172A'}}>{new Date(msg.sent_at).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})}</span>
                       </div>
-                      <div style={{fontSize:15,color:'#0F172A',lineHeight:1.5}} dangerouslySetInnerHTML={{__html: renderMessage(msg.content).html || msg.content}} />
+                      <div style={{fontSize:15,color:'#0F172A',lineHeight:1.5}} dangerouslySetInnerHTML={{__html: renderMessage(msg.content).html || escapeHtml(msg.content)}} />
                       {/* Read receipts - show on last message sent by me */}
                       {isMe && isLast && (
                         <div style={{fontSize:12,color: onlineUsers.has(activeDM.other_id) ? '#4F46E5' : '#64748B',marginTop:2,textAlign:'right'}}>
@@ -1588,7 +1605,7 @@ export default function WorkspaceShell() {
                   <span style={{fontSize:15,fontWeight:700,color:'#0F172A'}}>{threadMsg.sender_name}</span>
                   <span style={{fontSize:13,color:'#0F172A'}}>{new Date(threadMsg.sent_at).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})}</span>
                 </div>
-                <div style={{fontSize:15,color:'#0F172A',lineHeight:1.5}} dangerouslySetInnerHTML={{__html: renderMessage(threadMsg.content).html || threadMsg.content}} />
+                <div style={{fontSize:15,color:'#0F172A',lineHeight:1.5}} dangerouslySetInnerHTML={{__html: renderMessage(threadMsg.content).html || escapeHtml(threadMsg.content)}} />
               </div>
             </div>
             {threadMessages.map(r => (
@@ -1601,7 +1618,7 @@ export default function WorkspaceShell() {
                     <span style={{fontSize:14,fontWeight:700,color:'#0F172A'}}>{r.sender_name}</span>
                     <span style={{fontSize:12,color:'#0F172A'}}>{new Date(r.sent_at).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})}</span>
                   </div>
-                  <div style={{fontSize:14,color:'#0F172A',lineHeight:1.5}} dangerouslySetInnerHTML={{__html: renderMessage(r.content).html || r.content}} />
+                  <div style={{fontSize:14,color:'#0F172A',lineHeight:1.5}} dangerouslySetInnerHTML={{__html: renderMessage(r.content).html || escapeHtml(r.content)}} />
                 </div>
               </div>
             ))}
