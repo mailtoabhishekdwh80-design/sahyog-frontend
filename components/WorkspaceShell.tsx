@@ -24,9 +24,10 @@ type Message = { id: string; content: string; sender_name: string; sender_id: st
 // Escape untrusted message text before adding the small set of supported formatting tags.
 // This keeps user-supplied HTML inert when the formatted message is rendered as HTML.
 function escapeHtml(value: string) {
-  return value.replace(/[&<>"']/g, (char) => ({
+  const entities: Record<string, string> = {
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
-  }[char] || char));
+  };
+  return value.replace(/[&<>"']/g, (char) => entities[char]);
 }
 function isSafeHttpUrl(value: string) {
   try {
