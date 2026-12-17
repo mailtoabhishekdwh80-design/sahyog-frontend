@@ -13,6 +13,8 @@ import MeetingSummary   from './MeetingSummary';
 import { WebinarRegistration, CreateWebinarModal } from './WebinarRegistration';
 import KanbanView from './KanbanView';
 import WebinarRegistrants from './WebinarRegistrants';
+import AppSidebar from './AppSidebar';
+import HomeDashboard from './HomeDashboard';
 
 // ── Types ─────────────────────────────────────────────────────
 type Workspace = { id: string; name: string; type: string };
@@ -897,6 +899,14 @@ export default function WorkspaceShell() {
     setUploading(false);
   }
 
+  async function createBoardFlow() {
+    const name = prompt('Board name?');
+    if (!name) return;
+    const wsRes = await api.workspaces();
+    const wsId = wsRes?.data?.[0]?.id;
+    if (wsId) { await api.createBoard(name, wsId); const r = await api.boards(wsId); setBoards(Array.isArray(r?.data) ? r.data : []); }
+  }
+
   // ── Bookmarks ────────────────────────────────────────────────
   async function loadBookmarks() {
     const res = await api.getBookmarks();
@@ -938,184 +948,32 @@ export default function WorkspaceShell() {
     <div data-theme={theme} style={{height:'100vh',overflow:'hidden',fontFamily:'-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif',background:'#F1F5F9',color:theme==='light'?'#0E1117':'#0F172A',position:'relative',display:'flex'}}>
 
       {/* ══ SIDEBAR ══ */}
-      <div style={{width:240,flexShrink:0,background:'#FFFFFF',borderRight:'1px solid rgba(0,0,0,0.2)',display:'flex',flexDirection:'column',position:isMobile?'fixed':'relative',top:0,bottom:0,left:0,zIndex:isMobile?500:1,transform:isMobile&&!showMobileSidebar?'translateX(-100%)':'translateX(0)',transition:'transform 0.25s ease',boxShadow:isMobile&&showMobileSidebar?'4px 0 24px rgba(15,23,42,0.20)':'none'}}>
-        {/* Workspace name + search */}
-        <div style={{padding:'16px 16px 8px'}}>
-          <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:12}}>
-            <span style={{fontSize:15,fontWeight:700,color:'#0F172A',letterSpacing:-0.3}}>{activeWs?.name || 'Deemona Teams'}</span>
-            <div style={{position:'relative'}}>
-              <button onClick={() => setShowWsMenu(m => !m)}
-                title="Create new channel or invite people"
-                style={{width:24,height:24,borderRadius:6,background: showWsMenu ? 'rgba(79,70,229,0.18)' : 'rgba(79,70,229,0.10)',border:'none',cursor:'pointer',color:'#0F172A',fontSize:16,display:'flex',alignItems:'center',justifyContent:'center'}}>+</button>
-              {showWsMenu && (
-                <div style={{position:'absolute',top:'calc(100% + 6px)',right:0,background:'#FFFFFF',border:'1px solid rgba(100,116,139,0.30)',borderRadius:10,zIndex:200,width:220,boxShadow:'0 8px 24px rgba(15,23,42,0.20)',overflow:'hidden'}}
-                  onClick={() => setShowWsMenu(false)}>
-                  {[
-                    { icon:'#️⃣', label:'New channel',    desc:'Create a conversation channel',    fn: () => setShowNewChannel(true) },
-                    { icon:'👥', label:'Invite people',   desc:'Add members to this workspace',   fn: () => window.location.href='/admin' },
-                    { icon:'📋', label:'Browse channels', desc:'See all channels in this workspace', fn: () => loadChannelBrowser() },
-                    { icon:'🛡️', label:'Admin panel',     desc:'Manage workspace settings',        fn: () => window.location.href='/admin' },
-                  ].map(item => (
-                    <button key={item.label} onClick={item.fn}
-                      style={{width:'100%',display:'flex',alignItems:'center',gap:10,padding:'10px 14px',background:'none',border:'none',cursor:'pointer',textAlign:'left',borderBottom:'1px solid rgba(100,116,139,0.14)'}}
-                      onMouseEnter={e => (e.currentTarget as HTMLElement).style.background='rgba(79,70,229,0.07)'}
-                      onMouseLeave={e => (e.currentTarget as HTMLElement).style.background='none'}>
-                      <span style={{fontSize:18,flexShrink:0}}>{item.icon}</span>
-                      <div>
-                        <div style={{fontSize:14,fontWeight:600,color:'#0F172A'}}>{item.label}</div>
-                        <div style={{fontSize:12,color:'#0F172A'}}>{item.desc}</div>
-                      </div>
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
-          {/* Search bar */}
-          <button onClick={() => { setShowSearch(true); }} style={{width:'100%',background:'rgba(79,70,229,0.10)',border:'none',borderRadius:6,padding:'6px 10px',display:'flex',alignItems:'center',gap:7,cursor:'pointer',color:'#0F172A',fontSize:14}}>
-            🔍 <span>Search</span>
-            <span style={{marginLeft:'auto',fontSize:12,opacity:.5}}>Ctrl+K</span>
-          </button>
-        </div>
-
-        {/* Nav items */}
-        <div style={{flex:1,overflowY:'auto',padding:'0 8px 8px'}}>
-        {isMobile && (
-          <button id="hamburger-btn" onClick={() => setShowMobileSidebar(s => !s)}
-            style={{position:'fixed',top:12,left:12,zIndex:600,background:'#FFFFFF',border:'none',borderRadius:8,width:36,height:36,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:4,cursor:'pointer',boxShadow:'0 2px 8px rgba(15,23,42,0.14)'}}>
-            <div style={{width:18,height:2,background:'#FFFFFF',borderRadius:1}} />
-            <div style={{width:18,height:2,background:'#FFFFFF',borderRadius:1}} />
-            <div style={{width:18,height:2,background:'#FFFFFF',borderRadius:1}} />
-          </button>
-        )}
-        
-
-          {/* Direct Messages */}
-          <div style={{marginBottom:4}}>
-            <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'6px 8px 4px'}}>
-              <span style={{fontSize:13,fontWeight:700,color:'#0F172A',letterSpacing:.5,textTransform:'uppercase'}}>Direct messages</span>
-              <div style={{display:'flex',gap:2}}>
-              <button onClick={() => { setShowNewDM(true); api.orgMembers().then(r => setDmOrgMembers(Array.isArray(r?.data) ? r.data : [])); }}
-                style={{background:'none',border:'none',color:'#0F172A',cursor:'pointer',fontSize:18,lineHeight:1,padding:2,borderRadius:4}} title="New DM">+</button>
-              <button onClick={() => { setShowGroupDM(true); api.orgMembers().then(r => setDmOrgMembers(Array.isArray(r?.data) ? r.data : [])); }}
-                style={{background:'none',border:'none',color:'#0F172A',cursor:'pointer',fontSize:13,lineHeight:1,padding:2,borderRadius:4,fontWeight:600}} title="New group DM">👥</button>
-            </div>
-            </div>
-            {dmList.map((dm: any) => (
-              <button key={dm.id} onClick={() => openDM(dm)}
-                style={{width:'100%',display:'flex',alignItems:'center',gap:8,padding:'5px 8px',borderRadius:6,border:'none',cursor:'pointer',textAlign:'left',background: activeDM?.id === dm.id ? 'rgba(79,70,229,0.11)' : 'transparent',color: activeDM?.id === dm.id ? '#0F172A' : '#64748B',transition:'all .1s'}}>
-                <div style={{position:'relative',flexShrink:0}}>
-                  <div style={{width:22,height:22,borderRadius:'50%',background:'#7c3aed',display:'flex',alignItems:'center',justifyContent:'center',fontSize:12,fontWeight:700,color:'#fff'}}>
-                    {dm.other_name?.charAt(0) || '?'}
-                  </div>
-                  <span style={{position:'absolute',bottom:-1,right:-1,width:8,height:8,borderRadius:'50%',border:'2px solid #0E1117',background: onlineUsers.has(dm.other_id) ? '#4F6EF7' : '#616061'}}/>
-                </div>
-                <span style={{fontSize:14,flex:1,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{dm.other_name || dm.name}</span>
-              </button>
-            ))}
-          </div>
-
-          {/* Channels */}
-          <div style={{marginBottom:4}}>
-            <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'6px 8px 4px'}}>
-              <span style={{fontSize:13,fontWeight:700,color:'#0F172A',letterSpacing:.5,textTransform:'uppercase'}}>Channels</span>
-              <button onClick={() => setShowNewChannel(true)}
-                style={{background:'none',border:'none',color:'#0F172A',cursor:'pointer',fontSize:18,lineHeight:1,padding:2,borderRadius:4}}>+</button>
-            </div>
-            {channels.filter(c => c.type !== 'direct').slice(0, 15).map(ch => (
-              <button key={ch.id} onClick={() => openChannel(ch)}
-                style={{width:'100%',display:'flex',alignItems:'center',gap:6,padding:'5px 8px',borderRadius:6,border:'none',cursor:'pointer',textAlign:'left',background: activeChannel?.id === ch.id ? 'rgba(74,222,128,0.12)' : 'transparent',color: activeChannel?.id === ch.id ? '#0F172A' : (ch.unread_count ?? 0) > 0 ? '#0F172A' : '#64748B',fontWeight: (ch.unread_count ?? 0) > 0 ? 700 : 400,transition:'all .1s'}}>
-                <span style={{fontSize:14,color: activeChannel?.id === ch.id ? '#4F46E5' : '#64748B',fontWeight:400}}>#</span>
-                <span style={{fontSize:14,flex:1,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{ch.name}</span>
-                {(ch.unread_count ?? 0) > 0 && (
-                  <span style={{background:'#e01e5a',color:'#fff',fontSize:12,fontWeight:700,padding:'1px 5px',borderRadius:10,marginLeft:'auto'}}>{(ch.unread_count ?? 0) > 99 ? '99+' : ch.unread_count}</span>
-                )}
-              </button>
-            ))}
-          </div>
-
-          {/* Boards */}
-          <div style={{marginBottom:4}}>
-            <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'6px 8px 4px'}}>
-              <span style={{fontSize:13,fontWeight:700,color:'#0F172A',letterSpacing:.5,textTransform:'uppercase'}}>Boards</span>
-              <button onClick={async () => {
-                const name = prompt('Board name?');
-                if (!name) return;
-                const wsRes = await api.workspaces();
-                const wsId = wsRes?.data?.[0]?.id;
-                if (wsId) { await api.createBoard(name, wsId); const r = await api.boards(wsId); setBoards(Array.isArray(r?.data) ? r.data : []); }
-              }} style={{background:'none',border:'none',color:'#0F172A',cursor:'pointer',fontSize:18,lineHeight:1,padding:2,borderRadius:4}}>+</button>
-            </div>
-            {boards.map(b => (
-              <div key={b.id} style={{display:'flex',alignItems:'center',gap:2}}>
-                <button onClick={() => { setActiveBoard(b); setActiveChannel(null); setActiveDM(null); }}
-                  style={{flex:1,display:'flex',alignItems:'center',gap:7,padding:'5px 8px',borderRadius:6,border:'none',cursor:'pointer',textAlign:'left',background: activeBoard?.id === b.id ? 'rgba(79,70,229,0.11)' : 'transparent',color: activeBoard?.id === b.id ? '#0F172A' : '#64748B',transition:'all .1s'}}>
-                  <span style={{fontSize:13,width:18,height:18,borderRadius:4,background:'rgba(79,70,229,0.11)',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0,color:'#0F172A'}}>B</span>
-                  <span style={{fontSize:14,flex:1,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{b.name}</span>
-                </button>
-              </div>
-            ))}
-          </div>
-
-          {/* More links */}
-          <div style={{marginTop:8,paddingTop:8,borderTop:'1px solid rgba(100,116,139,0.18)'}}>
-            {[
-              { icon:'📹', label:'Meetings', action: () => { setActiveView('meetings'); setActiveChannel(null); setActiveBoard(null); setActiveDM(null); } },
-              { icon:'🏠', label:'Home', action: () => { setActiveView('home'); setActiveChannel(null); setActiveBoard(null); setActiveDM(null); } },
-              { icon:'⚙️', label:'Settings', action: () => window.location.href='/settings' },
-              { icon:'📝', label:'Canvas',    action: () => setShowCanvas(true) },
-              { icon:'⚡', label:'Workflows', action: () => setShowWorkflow(true) },
-              { icon:'🔖', label:'Saved messages', action: loadBookmarks },
-              { icon:'🔭', label:'Browse channels', action: loadChannelBrowser },
-              { icon:'🛡️', label:'Admin', action: () => window.location.href='/admin' },
-              { icon:'🇮🇳', label:'India features', action: () => window.location.href='/india' },
-              { icon:'🛡️', label:'Security center', action: () => window.location.href='/security' },
-              { icon:'📋', label:'Compliance', action: () => window.location.href='/compliance' },
-              { icon:'🏢', label:'Enterprise', action: () => window.location.href='/enterprise' },
-              { icon:'🧭', label:'Enterprise console', action: () => window.location.href='/enterprise-console/sso' },
-              { icon:'📱', label:'WhatsApp setup', action: () => window.location.href='/settings' },
-            ].map((item, i) => (
-              <button key={i} onClick={item.action}
-                style={{width:'100%',display:'flex',alignItems:'center',gap:8,padding:'5px 8px',borderRadius:6,border:'none',cursor:'pointer',textAlign:'left',background:'transparent',color:'#0F172A',transition:'all .1s',fontSize:14}}>
-                <span>{item.icon}</span><span>{item.label}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* User footer */}
-        <div style={{padding:'8px 12px',borderTop:'1px solid rgba(100,116,139,0.24)'}}>
-          <div style={{display:'flex',alignItems:'center',gap:8,marginBottom:6}}>
-            <button onClick={() => setShowStatus(true)} style={{display:'flex',alignItems:'center',gap:8,background:'none',border:'none',cursor:'pointer',flex:1,minWidth:0,padding:'4px 0',textAlign:'left'}}>
-              <div style={{position:'relative',flexShrink:0}}>
-                <div style={{width:30,height:30,borderRadius:'50%',background:'#4a9a6f',display:'flex',alignItems:'center',justifyContent:'center',fontSize:14,fontWeight:700,color:'#0F172A'}}>
-                  {user?.display_name?.charAt(0) || '?'}
-                </div>
-                <span style={{position:'absolute',bottom:0,right:0,width:9,height:9,borderRadius:'50%',border:'2px solid #0E1117',background: user?.status_text?.toLowerCase().includes('meeting') ? '#e01e5a' : '#4F6EF7'}}/>
-              </div>
-              <div style={{flex:1,minWidth:0}}>
-                <div style={{fontSize:14,fontWeight:700,color:'#0F172A',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{user?.display_name || user?.email?.split('@')[0]}</div>
-                <div style={{fontSize:12,color:'#0F172A',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{user?.status_text || 'Set a status'}</div>
-              </div>
-            </button>
-            <button onClick={() => {
-                const t = theme === 'dark' ? 'light' : 'dark';
-                setTheme(t);
-                localStorage.setItem('dt_theme', t);
-                document.documentElement.setAttribute('data-theme', t);
-              }} title="Toggle theme"
-              style={{background:'none',border:'none',cursor:'pointer',color:'#0F172A',fontSize:16,padding:4,borderRadius:6,flexShrink:0}}>
-              {theme === 'dark' ? '☀️' : '🌙'}
-            </button>
-            <button onClick={() => setShowShortcuts(true)} title="Keyboard shortcuts (?)"
-              style={{background:'none',border:'none',cursor:'pointer',color:'#0F172A',fontSize:14,padding:4,borderRadius:6,flexShrink:0,fontWeight:700}}>?</button>
-          </div>
-          <button onClick={() => api.logout()}
-            style={{width:'100%',display:'flex',alignItems:'center',justifyContent:'center',gap:8,background:'rgba(237,66,69,0.08)',border:'1px solid rgba(237,66,69,0.25)',borderRadius:8,cursor:'pointer',color:'#DC2626',fontSize:14,fontWeight:600,padding:'8px 0'}}>
-            <span>↪</span><span>Sign out</span>
-          </button>
-        </div>
-      </div>
+      <AppSidebar
+        isMobile={isMobile} showMobileSidebar={showMobileSidebar} user={user} theme={theme}
+        activeWs={activeWs} workspaces={workspaces} channels={channels} boards={boards} dmList={dmList} onlineUsers={onlineUsers}
+        activeChannel={activeChannel} activeDM={activeDM} activeBoard={activeBoard} activeView={activeView}
+        showWsMenu={showWsMenu} setShowWsMenu={setShowWsMenu}
+        h={{
+          home: () => { setActiveView('home'); setActiveChannel(null); setActiveBoard(null); setActiveDM(null); if (isMobile) setShowMobileSidebar(false); },
+          meetings: () => { setActiveView('meetings'); setActiveChannel(null); setActiveBoard(null); setActiveDM(null); if (isMobile) setShowMobileSidebar(false); },
+          openDM: (dm: any) => openDM(dm), openChannel: (ch: any) => openChannel(ch),
+          openBoard: (b: any) => { setActiveBoard(b); setActiveChannel(null); setActiveDM(null); if (isMobile) setShowMobileSidebar(false); },
+          newDM: () => { setShowNewDM(true); api.orgMembers().then(r => setDmOrgMembers(Array.isArray(r?.data) ? r.data : [])); },
+          newGroupDM: () => { setShowGroupDM(true); api.orgMembers().then(r => setDmOrgMembers(Array.isArray(r?.data) ? r.data : [])); },
+          newChannel: () => setShowNewChannel(true),
+          newBoard: () => createBoardFlow(),
+          openWorkspace: (ws: any) => openWorkspace(ws),
+          settings: () => { window.location.href = '/settings'; },
+          files: () => { alert('The file library is not built yet. You can upload files from any channel.'); },
+          canvas: () => setShowCanvas(true), workflows: () => setShowWorkflow(true),
+          whatsapp: () => { window.location.href = '/settings'; }, security: () => { window.location.href = '/security'; },
+          saved: () => loadBookmarks(), browse: () => loadChannelBrowser(),
+          admin: () => { window.location.href = '/admin'; }, invite: () => { window.location.href = '/admin'; },
+          india: () => { window.location.href = '/india'; }, compliance: () => { window.location.href = '/compliance'; }, enterprise: () => { window.location.href = '/enterprise'; }, enterpriseConsole: () => { window.location.href = '/enterprise-console/sso'; },
+          status: () => setShowStatus(true), shortcuts: () => setShowShortcuts(true), logout: () => api.logout(),
+          toggleTheme: () => { const t = theme === 'dark' ? 'light' : 'dark'; setTheme(t); localStorage.setItem('dt_theme', t); document.documentElement.setAttribute('data-theme', t); },
+        }}
+      />
 
       {isMobile && showMobileSidebar && <div onClick={() => setShowMobileSidebar(false)} style={{position:'fixed',inset:0,background:'rgba(15,23,42,0.5)',zIndex:499}} />}
       {isMobile && <button onClick={() => setShowMobileSidebar(s => !s)} style={{position:'fixed',top:10,left:10,zIndex:600,background:'#FFFFFF',border:'none',borderRadius:8,width:38,height:38,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:5,cursor:'pointer',boxShadow:'0 2px 12px rgba(15,23,42,0.17)'}}><div style={{width:18,height:2,background:'#FFFFFF',borderRadius:2}} /><div style={{width:18,height:2,background:'#FFFFFF',borderRadius:2}} /><div style={{width:18,height:2,background:'#FFFFFF',borderRadius:2}} /></button>}
@@ -1567,7 +1425,12 @@ export default function WorkspaceShell() {
         {/* ── HOME / MEETINGS VIEW ── */}
         {!activeChannel && !activeBoard && !activeDM && (
           <div style={{flex:1,overflowY:'auto',minHeight:0}}>
-            {activeView === 'home' && <HomeView user={user} channels={channels} boards={boards} workspaces={workspaces} onChannel={openChannel} onBoard={(b: any) => { setActiveBoard(b); setActiveChannel(null); }} />}
+            {activeView === 'home' && <HomeDashboard user={user} channels={channels.filter((c: any) => c.type !== 'direct')} boards={boards} unreadNotifs={unreadCount || notifications.filter((n: any) => !n.is_read && !n.read_at).length}
+              onChannel={openChannel} onBoard={(b: any) => { setActiveBoard(b); setActiveChannel(null); }}
+              onSearch={() => setShowSearch(true)} onNotifs={() => setShowNotifs(true)} onShortcuts={() => setShowShortcuts(true)}
+              onMeetings={() => { setActiveView('meetings'); setActiveChannel(null); setActiveBoard(null); setActiveDM(null); }}
+              onNewBoard={() => createBoardFlow()} onInvite={() => { window.location.href = '/admin'; }} onAnalytics={() => setShowMeetingAnalytics(true)}
+              onSettings={() => { window.location.href = '/settings'; }} onLogout={() => api.logout()} onTeamDirectory={() => { window.location.href = '/admin'; }} />}
             {activeView === 'meetings' && <MeetingsView orgMembers={orgMembers} currentUser={user} meetingTab={meetingTab} setMeetingTab={setMeetingTab} onMeetingStart={setActiveMeetingId} onMeetingEnd={() => setActiveMeetingId(null)} onShowAnalytics={() => setShowMeetingAnalytics(true)} showVirtualBg={showVirtualBg} setShowVirtualBg={setShowVirtualBg} onShowWhiteboard={() => setShowWhiteboard(true)} onShowSummary={() => setShowSummary(true)} onCreateWebinar={() => setShowCreateWebinar(true)} onShowWebinarReg={(w:any) => setShowWebinarReg(w)} />}
           </div>
         )}
