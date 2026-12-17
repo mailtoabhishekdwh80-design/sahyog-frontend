@@ -50,7 +50,8 @@ function renderMessage(content: string) {
   const fileMatch = content.match(/^\[(image|file):(.+?)\]\((.+?)\)$/);
   if (fileMatch) {
     const [, type, name, url] = fileMatch;
-    if (!isSafeHttpUrl(url)) return { isFile: false, html: formatContent(parseMentions(escapeHtml(content))) };\n    if (type === 'image') return { isFile: true, isImage: true, name, url };
+    if (!isSafeHttpUrl(url)) return { isFile: false, html: formatContent(parseMentions(escapeHtml(content))) };
+    if (type === 'image') return { isFile: true, isImage: true, name, url };
     return { isFile: true, isImage: false, name, url };
   }
   // Detect GIF/image URLs sent directly
