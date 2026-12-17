@@ -374,6 +374,13 @@ export const api = {
   recentActivity:   () => apiFetch('/users/me/activity'),
   dashboardStats:   () => apiFetch('/users/me/dashboard'),
 
+  // Workflows (owners/admins)
+  wfList:   () => apiFetch('/workflows'),
+  wfCreate: (body: any) => apiFetch('/workflows', { method: 'POST', body: JSON.stringify(body) }),
+  wfUpdate: (id: string, body: any) => apiFetch('/workflows/' + id, { method: 'PATCH', body: JSON.stringify(body) }),
+  wfDelete: (id: string) => apiFetch('/workflows/' + id, { method: 'DELETE' }),
+  wfRuns:   (o: { workflowId?: string; status?: string; limit?: number }) => apiFetch('/workflows/runs?' + new URLSearchParams(Object.entries(o).filter(([, v]) => v !== undefined && v !== '').map(([k, v]) => [k, String(v)]) as any).toString()),
+
   // ITSM: incidents, service requests, SLA
   itsmTickets:      (o: { type?: string; status?: string; priority?: string; assignee?: string; sla?: string; q?: string }) => apiFetch('/itsm/tickets?' + new URLSearchParams(Object.entries(o).filter(([, v]) => v) as any).toString()),
   itsmCreate:       (body: any) => apiFetch('/itsm/tickets', { method: 'POST', body: JSON.stringify(body) }),

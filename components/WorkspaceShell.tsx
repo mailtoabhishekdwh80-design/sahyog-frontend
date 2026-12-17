@@ -18,6 +18,7 @@ import HomeDashboard from './HomeDashboard';
 import { MilestonesScreen, ProjectAnalyticsScreen } from './ProjectScreens';
 import { DlpScreen, ClassificationScreen } from './GovernanceScreens';
 import { TicketsScreen, SlaDashboardScreen } from './ItsmScreens';
+import { WorkflowsScreen } from './WorkflowScreens';
 import MeetingsToolbar from './MeetingsToolbar';
 import NewMeetingScreen from './NewMeetingScreen';
 
@@ -62,7 +63,7 @@ export default function WorkspaceShell() {
   const [boards,         setBoards]         = useState<Board[]>([]);
   const [activeChannel,  setActiveChannel]  = useState<Channel | null>(null);
   const [activeBoard,    setActiveBoard]    = useState<Board | null>(null);
-  const [activeView,     setActiveView]     = useState<'home'|'meetings'|'admin'|'milestones'|'analytics'|'dlp'|'classification'|'incidents'|'requests'|'sla'>('home');
+  const [activeView,     setActiveView]     = useState<'home'|'meetings'|'admin'|'milestones'|'analytics'|'dlp'|'classification'|'incidents'|'requests'|'sla'|'workflows'>('home');
   const [messages,       setMessages]       = useState<Message[]>([]);
   const [newMessage,     setNewMessage]     = useState('');
   const [sending,        setSending]        = useState(false);
@@ -979,7 +980,7 @@ export default function WorkspaceShell() {
           openWorkspace: (ws: any) => openWorkspace(ws),
           settings: () => { window.location.href = '/settings'; },
           files: () => { alert('The file library is not built yet. You can upload files from any channel.'); },
-          canvas: () => setShowCanvas(true), workflows: () => setShowWorkflow(true),
+          canvas: () => setShowCanvas(true), workflows: () => { setActiveView('workflows'); setActiveChannel(null); setActiveBoard(null); setActiveDM(null); if (isMobile) setShowMobileSidebar(false); },
           whatsapp: () => { window.location.href = '/settings'; }, security: () => { window.location.href = '/security'; },
           saved: () => loadBookmarks(), browse: () => loadChannelBrowser(),
           admin: () => { window.location.href = '/admin'; }, invite: () => { window.location.href = '/admin'; },
@@ -1445,6 +1446,7 @@ export default function WorkspaceShell() {
               onMeetings={() => { setActiveView('meetings'); setActiveChannel(null); setActiveBoard(null); setActiveDM(null); }}
               onNewBoard={() => createBoardFlow()} onInvite={() => { window.location.href = '/admin'; }} onAnalytics={() => setShowMeetingAnalytics(true)}
               onSettings={() => { window.location.href = '/settings'; }} onLogout={() => api.logout()} onTeamDirectory={() => { window.location.href = '/admin'; }} />}
+            {activeView === 'workflows' && <WorkflowsScreen />}
             {activeView === 'incidents' && <TicketsScreen type="incident" />}
             {activeView === 'requests' && <TicketsScreen type="request" />}
             {activeView === 'sla' && <SlaDashboardScreen />}
