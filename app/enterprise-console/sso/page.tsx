@@ -1,2 +1,5 @@
-import EnterpriseScreens from '../../../components/EnterpriseScreens';
-export default function SSOConfigurationPage(){return <EnterpriseScreens screen="sso"/>;}
+import SSOConfiguration from '../../../components/SSOConfiguration';
+
+export default function SSOConfigurationPage() {
+  return <SSOConfiguration />;
+}
