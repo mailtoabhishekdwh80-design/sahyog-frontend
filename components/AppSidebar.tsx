@@ -114,6 +114,8 @@ export default function AppSidebar(props: {
             <SubRow onClick={h.newBoard}><span style={{ color: MUTED }}>+ New board</span></SubRow>
           </div>
         )}
+        <Item icon="checkSquare" label="Milestones" active={props.activeView === 'milestones' && !inChat} onClick={h.milestones} />
+        <Item icon="chart" label="Project analytics" active={props.activeView === 'analytics' && !inChat} onClick={h.projectAnalytics} />
 
         <Divider />
         <Item icon="video" label="Meetings" chevron={open.meetings2 ? 'down' : 'right'} active={props.activeView === 'meetings' && !inChat} onClick={() => { tog('meetings2'); h.meetings(); }} />

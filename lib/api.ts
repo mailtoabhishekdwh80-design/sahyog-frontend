@@ -374,6 +374,16 @@ export const api = {
   recentActivity:   () => apiFetch('/users/me/activity'),
   dashboardStats:   () => apiFetch('/users/me/dashboard'),
 
+  // Project management (milestones + analytics)
+  milestones:       (boardId?: string) => apiFetch('/projects/milestones' + (boardId ? '?boardId=' + encodeURIComponent(boardId) : '')),
+  milestone:        (id: string) => apiFetch('/projects/milestones/' + id),
+  createMilestone:  (body: any) => apiFetch('/projects/milestones', { method: 'POST', body: JSON.stringify(body) }),
+  updateMilestone:  (id: string, body: any) => apiFetch('/projects/milestones/' + id, { method: 'PATCH', body: JSON.stringify(body) }),
+  deleteMilestone:  (id: string) => apiFetch('/projects/milestones/' + id, { method: 'DELETE' }),
+  setMilestoneTasks: (id: string, taskIds: string[], mode: 'add' | 'remove') => apiFetch('/projects/milestones/' + id + '/tasks', { method: 'PUT', body: JSON.stringify({ taskIds, mode }) }),
+  assignableTasks:  (boardId: string) => apiFetch('/projects/boards/' + boardId + '/assignable-tasks'),
+  projectAnalytics: (o: { boardId?: string; days?: number; tz?: string }) => apiFetch('/projects/analytics?' + new URLSearchParams(Object.entries(o).filter(([, v]) => v !== undefined && v !== '').map(([k, v]) => [k, String(v)]) as any).toString()),
+
   // AI Assistant
   aiChat:           (message: string, channelId?: string, boardId?: string) =>
     apiFetch('/ai/chat', { method: 'POST', body: JSON.stringify({ message, channelId, boardId }) }),
