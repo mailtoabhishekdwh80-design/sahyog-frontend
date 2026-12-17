@@ -15,6 +15,8 @@ import KanbanView from './KanbanView';
 import WebinarRegistrants from './WebinarRegistrants';
 import AppSidebar from './AppSidebar';
 import HomeDashboard from './HomeDashboard';
+import MeetingsToolbar from './MeetingsToolbar';
+import NewMeetingScreen from './NewMeetingScreen';
 
 // ── Types ─────────────────────────────────────────────────────
 type Workspace = { id: string; name: string; type: string };
@@ -72,6 +74,7 @@ export default function WorkspaceShell() {
   // Search
   const [showSearch,     setShowSearch]     = useState(false);
   const [showWsMenu,     setShowWsMenu]     = useState(false);
+  const [newMeetingToken, setNewMeetingToken] = useState(0);
   const [showGlobalSearch,  setShowGlobalSearch]  = useState(false);
   const [showCanvas,        setShowCanvas]        = useState(false);
   const [showWorkflow,      setShowWorkflow]      = useState(false);
@@ -955,6 +958,7 @@ export default function WorkspaceShell() {
         showWsMenu={showWsMenu} setShowWsMenu={setShowWsMenu}
         h={{
           home: () => { setActiveView('home'); setActiveChannel(null); setActiveBoard(null); setActiveDM(null); if (isMobile) setShowMobileSidebar(false); },
+          newMeeting: () => { setActiveView('meetings'); setActiveChannel(null); setActiveBoard(null); setActiveDM(null); setNewMeetingToken(t => t + 1); if (isMobile) setShowMobileSidebar(false); },
           meetings: () => { setActiveView('meetings'); setActiveChannel(null); setActiveBoard(null); setActiveDM(null); if (isMobile) setShowMobileSidebar(false); },
           openDM: (dm: any) => openDM(dm), openChannel: (ch: any) => openChannel(ch),
           openBoard: (b: any) => { setActiveBoard(b); setActiveChannel(null); setActiveDM(null); if (isMobile) setShowMobileSidebar(false); },
@@ -1431,7 +1435,7 @@ export default function WorkspaceShell() {
               onMeetings={() => { setActiveView('meetings'); setActiveChannel(null); setActiveBoard(null); setActiveDM(null); }}
               onNewBoard={() => createBoardFlow()} onInvite={() => { window.location.href = '/admin'; }} onAnalytics={() => setShowMeetingAnalytics(true)}
               onSettings={() => { window.location.href = '/settings'; }} onLogout={() => api.logout()} onTeamDirectory={() => { window.location.href = '/admin'; }} />}
-            {activeView === 'meetings' && <MeetingsView orgMembers={orgMembers} currentUser={user} meetingTab={meetingTab} setMeetingTab={setMeetingTab} onMeetingStart={setActiveMeetingId} onMeetingEnd={() => setActiveMeetingId(null)} onShowAnalytics={() => setShowMeetingAnalytics(true)} showVirtualBg={showVirtualBg} setShowVirtualBg={setShowVirtualBg} onShowWhiteboard={() => setShowWhiteboard(true)} onShowSummary={() => setShowSummary(true)} onCreateWebinar={() => setShowCreateWebinar(true)} onShowWebinarReg={(w:any) => setShowWebinarReg(w)} />}
+            {activeView === 'meetings' && <MeetingsView newMeetingToken={newMeetingToken} unreadNotifs={unreadCount || notifications.filter((n: any) => !n.is_read && !n.read_at).length} onNotifs={() => setShowNotifs(true)} onShortcuts={() => setShowShortcuts(true)} onSettings={() => { window.location.href = '/settings'; }} onLogout={() => api.logout()} orgMembers={orgMembers} currentUser={user} meetingTab={meetingTab} setMeetingTab={setMeetingTab} onMeetingStart={setActiveMeetingId} onMeetingEnd={() => setActiveMeetingId(null)} onShowAnalytics={() => setShowMeetingAnalytics(true)} showVirtualBg={showVirtualBg} setShowVirtualBg={setShowVirtualBg} onShowWhiteboard={() => setShowWhiteboard(true)} onShowSummary={() => setShowSummary(true)} onCreateWebinar={() => setShowCreateWebinar(true)} onShowWebinarReg={(w:any) => setShowWebinarReg(w)} />}
           </div>
         )}
 
@@ -2551,9 +2555,10 @@ function HomeView({ user, channels, boards, workspaces, onChannel, onBoard }: an
   );
 }
 
-function MeetingsView({ orgMembers: meetOrgMembers = [], currentUser, meetingTab = 'chat', setMeetingTab = () => {}, onMeetingStart = () => {}, onMeetingEnd = () => {}, onShowAnalytics = () => {}, showVirtualBg = false, setShowVirtualBg = (_v: boolean) => {}, onShowWhiteboard = () => {}, onShowSummary = () => {}, onCreateWebinar = () => {}, onShowWebinarReg = (_w: any) => {} }: { orgMembers?: any[], currentUser?: any, meetingTab?: string, setMeetingTab?: (tab: string) => void, onMeetingStart?: (id: string) => void, onMeetingEnd?: () => void, onShowAnalytics?: () => void, showVirtualBg?: boolean, setShowVirtualBg?: (v: boolean) => void, onShowWhiteboard?: () => void, onShowSummary?: () => void, onCreateWebinar?: () => void, onShowWebinarReg?: (w: any) => void }) {
+function MeetingsView({ orgMembers: meetOrgMembers = [], currentUser, meetingTab = 'chat', setMeetingTab = () => {}, onMeetingStart = () => {}, onMeetingEnd = () => {}, onShowAnalytics = () => {}, showVirtualBg = false, setShowVirtualBg = (_v: boolean) => {}, onShowWhiteboard = () => {}, onShowSummary = () => {}, onCreateWebinar = () => {}, onShowWebinarReg = (_w: any) => {}, newMeetingToken = 0, unreadNotifs = 0, onNotifs = () => {}, onShortcuts = () => {}, onSettings = () => {}, onLogout = () => {} }: { newMeetingToken?: number, unreadNotifs?: number, onNotifs?: () => void, onShortcuts?: () => void, onSettings?: () => void, onLogout?: () => void, orgMembers?: any[], currentUser?: any, meetingTab?: string, setMeetingTab?: (tab: string) => void, onMeetingStart?: (id: string) => void, onMeetingEnd?: () => void, onShowAnalytics?: () => void, showVirtualBg?: boolean, setShowVirtualBg?: (v: boolean) => void, onShowWhiteboard?: () => void, onShowSummary?: () => void, onCreateWebinar?: () => void, onShowWebinarReg?: (w: any) => void }) {
   const [meetings,    setMeetings]    = useState<any[]>([]);
   const [creating,    setCreating]    = useState(false);
+  useEffect(() => { if (newMeetingToken) setCreating(true); }, [newMeetingToken]);
   const [showRegs, setShowRegs] = useState(false);
   const [newTitle,    setNewTitle]    = useState('');
   const [meetDate,    setMeetDate]    = useState('');
@@ -2628,6 +2633,27 @@ function MeetingsView({ orgMembers: meetOrgMembers = [], currentUser, meetingTab
 
   function toggleInvite(userId: string) {
     setInvitedIds(prev => prev.includes(userId) ? prev.filter(id => id !== userId) : [...prev, userId]);
+  }
+
+  async function createMeetingFromForm(f: any) {
+    setSaving(true);
+    try {
+      const wsRes = await api.workspaces();
+      const workspaceId = wsRes?.data?.[0]?.id;
+      if (!workspaceId) { alert('No workspace found'); return; }
+      const startsAt = f.startNow ? new Date().toISOString() : new Date(`${f.date}T${f.time}`).toISOString();
+      const res = await api.createMeeting({ title: f.title, description: f.description || undefined, startsAt, durationMins: f.duration, type: f.kind === 'live' ? 'townhall' : 'meeting', workspaceId, waitingRoom: f.waitingRoom, recordingEnabled: f.record, recordingPolicy: 'host_only', participantIds: f.invitedIds });
+      if (!res?.data?.id) { alert('Failed: ' + (res?.error?.message || 'could not create the meeting')); return; }
+      if (f.kind === 'recurring' && f.frequency) {
+        const rr = await api.makeRecurring(res.data.id, f.frequency, f.until || undefined);
+        if (rr?.data?.created !== undefined) alert('Created ' + (rr.data.created + 1) + ' meetings in the series.');
+      }
+      setCreating(false); setInvitedIds([]); setMeetDesc(''); setNewTitle('');
+      if (f.startNow) window.open(`/meet?id=${res.data.id}`, '_blank');
+    } finally {
+      setSaving(false);
+      api.meetings().then((r: any) => setMeetings(r?.data || []));
+    }
   }
 
   async function createMeeting() {
@@ -2811,86 +2837,30 @@ function MeetingsView({ orgMembers: meetOrgMembers = [], currentUser, meetingTab
   const { firstDay, daysInMonth } = getDaysInMonth();
   const STATUS_COLORS: Record<string, string> = { live: 'bg-red-100 text-red-700', scheduled: 'bg-blue-100 text-blue-700', ended: 'bg-slate-100 text-slate-700', cancelled: 'bg-slate-100 text-slate-800 line-through' };
 
+  const toolbar = (
+    <div style={{ background: '#F3F2FD', borderRadius: 16, padding: '10px 14px' }}>
+      <MeetingsToolbar view={view} creating={creating} user={currentUser} unreadNotifs={unreadNotifs}
+        onWebinar={() => onCreateWebinar()} onRegistrants={() => setShowRegs(true)} onAnalytics={() => onShowAnalytics()}
+        onList={() => { setCreating(false); setView('list'); }} onCalendar={() => { setCreating(false); setView('calendar'); }} onNew={() => setCreating(true)}
+        onNotifs={onNotifs} onShortcuts={onShortcuts} onSettings={onSettings} onLogout={onLogout} />
+    </div>
+  );
+  if (creating) return (
+    <div style={{ background: '#F3F2FD', borderRadius: 18, padding: 14, maxWidth: 1320 }}>
+      {toolbar}
+      <div style={{ height: 16 }} />
+      <NewMeetingScreen members={meetOrgMembers} currentUser={currentUser} meetings={meetings} saving={saving}
+        onSubmit={createMeetingFromForm} onCancel={() => setCreating(false)} onCreateWebinar={() => onCreateWebinar()}
+        onJoin={(m: any) => { setCreating(false); joinMeetingWithCheck(m); }} onViewAll={() => { setCreating(false); setView('list'); }} />
+      {showRegs && <WebinarRegistrants onClose={() => setShowRegs(false)} apiFetch={apiFetch} />}
+    </div>
+  );
   return (
     <div className="space-y-4 max-w-4xl">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div className="flex gap-2 rounded-xl p-1" style={{background:"#F1F5F9",border:"1px solid #CBD5E1"}}>
-          <button onClick={() => onCreateWebinar()}
-              style={{background:'#7C3AED',border:'none',borderRadius:8,padding:'5px 14px',color:'#fff',fontSize:13,fontWeight:600,cursor:'pointer',marginRight:8}}>Webinar</button>
-            <button onClick={() => setShowRegs(true)} style={{background:'#0F766E',border:'none',borderRadius:8,padding:'5px 14px',color:'#fff',fontSize:13,fontWeight:600,cursor:'pointer',marginRight:8}}>Registrants</button>
-            <button onClick={() => onShowAnalytics()}
-              style={{background:'#1D4ED8',border:'none',borderRadius:8,padding:'5px 14px',color:'#fff',fontSize:13,fontWeight:600,cursor:'pointer',marginRight:8}}>Analytics</button>
-            <button onClick={() => setView('list')} className={`px-3 py-1.5 rounded-lg text-[13px] font-medium transition-colors ${view === 'list' ? 'text-slate-900' : 'text-slate-800 hover:text-slate-900'}`}>List</button>
-          <button onClick={() => setView('calendar')} className={`px-3 py-1.5 rounded-lg text-[13px] font-medium transition-colors ${view === 'calendar' ? 'text-slate-900' : 'text-slate-800 hover:text-slate-900'}`}>Calendar</button>
-        </div>
-        <button onClick={() => setCreating(true)} className="text-white text-[13px] font-medium px-4 py-2 rounded-xl transition-colors" style={{background:"#1D4ED8"}}>New meeting</button>
-      </div>
+      {toolbar}
 
       {showRegs && <WebinarRegistrants onClose={() => setShowRegs(false)} apiFetch={apiFetch} />}
       {/* New meeting form */}
-      {creating && (
-        <div className="rounded-2xl p-5 space-y-4" style={{background:"#FFFFFF",border:"1px solid #93C5FD",boxShadow:"0 20px 60px rgba(15,23,42,0.17)"}}>
-          <h3 className="text-base font-bold text-slate-900 tracking-tight">New meeting</h3>
-          <input autoFocus value={newTitle} onChange={e => setNewTitle(e.target.value)} placeholder="Meeting title..."
-            className="w-full rounded-lg px-3 py-2.5 text-sm font-medium focus:outline-none" style={{background:"#F1F5F9",color:"#0F172A",border:"1px solid #CBD5E1"}} />
-          <input value={meetDesc} onChange={e => setMeetDesc(e.target.value)} placeholder="Description (optional)"
-            className="w-full rounded-lg px-3 py-2.5 text-sm font-medium focus:outline-none" style={{background:"#F1F5F9",color:"#0F172A",border:"1px solid #CBD5E1"}} />
-          <div className="flex gap-2">
-            <button onClick={() => setStartNow(true)} className={`flex-1 py-2 rounded-lg text-[13px] font-medium ${startNow ? 'text-white font-semibold' : 'font-medium'}`} style={startNow ? {background:'#1D4ED8',border:'1px solid #3B82F6',color:'#FFFFFF'} : {background:'#F1F5F9',border:'1px solid #CBD5E1',color:'#0F172A'}}>Start now</button>
-            <button onClick={() => setStartNow(false)} className={`flex-1 py-2 rounded-lg text-[13px] font-medium ${!startNow ? 'text-white font-semibold' : 'font-medium'}`} style={!startNow ? {background:'#1D4ED8',border:'1px solid #3B82F6',color:'#FFFFFF'} : {background:'#F1F5F9',border:'1px solid #CBD5E1',color:'#0F172A'}}>Schedule</button>
-          </div>
-          {!startNow && (
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className="text-[13px] font-semibold mb-1.5 block" style={{color:"#0F172A",textTransform:"uppercase",letterSpacing:"0.05em"}}>Date</label>
-                <input type="date" value={meetDate} onChange={e => setMeetDate(e.target.value)} min={new Date().toISOString().split('T')[0]}
-                  className="w-full rounded-lg px-3 py-2.5 text-sm font-medium focus:outline-none" style={{background:"#F1F5F9",color:"#0F172A",border:"1px solid #CBD5E1"}} />
-              </div>
-              <div>
-                <label className="text-[13px] font-semibold mb-1.5 block" style={{color:"#0F172A",textTransform:"uppercase",letterSpacing:"0.05em"}}>Time</label>
-                <input type="time" value={meetTime} onChange={e => setMeetTime(e.target.value)}
-                  className="w-full rounded-lg px-3 py-2.5 text-sm font-medium focus:outline-none" style={{background:"#F1F5F9",color:"#0F172A",border:"1px solid #CBD5E1"}} />
-              </div>
-            </div>
-          )}
-          <div>
-            <label className="text-[13px] font-semibold mb-2 block" style={{color:"#0F172A",textTransform:"uppercase",letterSpacing:"0.05em"}}>Duration</label>
-            <div className="flex gap-2">
-              {[30, 60, 90, 120].map(d => (
-                <button key={d} onClick={() => setMeetDur(d)} className={`flex-1 py-1.5 rounded-lg text-[13px] font-medium ${meetDur === d ? 'text-white' : ''}`} style={meetDur === d ? {background:'#1D4ED8',border:'1px solid #3B82F6',color:'#FFFFFF'} : {background:'#F1F5F9',border:'1px solid #CBD5E1',color:'#0F172A'}}>
-                  {d < 60 ? `${d}m` : `${d/60}h`}
-                </button>
-              ))}
-            </div>
-          </div>
-          <div>
-            <label className="text-[13px] font-semibold mb-2 block" style={{color:"#0F172A",textTransform:"uppercase",letterSpacing:"0.05em"}}>Invite members {invitedIds.length > 0 && <span style={{color:"#2563EB",fontWeight:700}}>({invitedIds.length})</span>}</label>
-            <input value={memberSearch} onChange={e => setMemberSearch(e.target.value)} placeholder="Search..."
-              className="w-full rounded-lg px-3 py-2 text-[13px] focus:outline-none mb-2" style={{background:"#F1F5F9",color:"#0F172A",border:"1px solid #CBD5E1"}} />
-            <div className="max-h-36 overflow-y-auto space-y-1 rounded-xl p-2" style={{background:"#F1F5F9"}}>
-              {meetOrgMembers.filter(m => !memberSearch || m.display_name?.toLowerCase().includes(memberSearch.toLowerCase())).map((m: any) => (
-                <div key={m.id} onClick={() => toggleInvite(m.id)}
-                  className={`flex items-center gap-2 px-2 py-1.5 rounded-lg cursor-pointer ${invitedIds.includes(m.id) ? 'rounded-lg border border-blue-500' : 'hover:bg-slate-200'}`}>
-                  <div className={`w-6 h-6 rounded-full flex items-center justify-center text-[13px] font-bold shrink-0 ${invitedIds.includes(m.id) ? 'bg-indigo-500 text-white' : 'bg-slate-300 text-slate-800'}`}>
-                    {m.display_name?.charAt(0)}
-                  </div>
-                  <span className="text-[13px] text-slate-900 flex-1">{m.display_name}</span>
-                  {invitedIds.includes(m.id) && <span className="text-indigo-700 text-[13px]">✓</span>}
-                </div>
-              ))}
-            </div>
-          </div>
-          <div className="flex gap-2">
-            <button onClick={createMeeting} disabled={saving || !newTitle.trim()}
-              className="flex-1 disabled:opacity-40 text-slate-900 font-semibold py-2.5 rounded-xl text-sm tracking-wide transition-all" style={{background:"linear-gradient(135deg,#1D4ED8,#2563EB)",boxShadow:"0 4px 15px rgba(29,78,216,0.4)"}}>
-              {saving ? 'Creating...' : startNow ? 'Start meeting' : 'Schedule'}
-            </button>
-            <button onClick={() => { setCreating(false); setInvitedIds([]); setMeetDesc(''); }} className="text-[13px] px-4 py-2 rounded-lg transition-colors" style={{color:"#0F172A",background:"#F1F5F9"}}>Cancel</button>
-          </div>
-        </div>
-      )}
-
       {/* Calendar view */}
       {view === 'calendar' && (
         <div className="rounded-2xl overflow-hidden" style={{background:"#FFFFFF",border:"1px solid #93C5FD"}}>

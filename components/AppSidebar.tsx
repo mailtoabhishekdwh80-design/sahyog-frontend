@@ -116,7 +116,13 @@ export default function AppSidebar(props: {
         )}
 
         <Divider />
-        <Item icon="video" label="Meetings" active={props.activeView === 'meetings' && !inChat} onClick={h.meetings} />
+        <Item icon="video" label="Meetings" chevron={open.meetings2 ? 'down' : 'right'} active={props.activeView === 'meetings' && !inChat} onClick={() => { tog('meetings2'); h.meetings(); }} />
+        {(open.meetings2 || (props.activeView === 'meetings' && !inChat)) && (
+          <div style={{ marginBottom: 4 }}>
+            <SubRow active={false} onClick={h.newMeeting}><span style={{ opacity: 0.7 }}>•</span>New meeting</SubRow>
+            <SubRow active={false} onClick={h.meetings}><span style={{ opacity: 0.7 }}>•</span>My meetings</SubRow>
+          </div>
+        )}
         <Item icon="file" label="Files" onClick={h.files} title="File library is not built yet" />
         <Item icon="gear" label="Settings" onClick={h.settings} />
 
