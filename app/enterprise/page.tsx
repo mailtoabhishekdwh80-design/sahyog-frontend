@@ -75,12 +75,7 @@ export default function EnterprisePage() {
   }
 
   async function saveRetentionPolicy() {
-    if (!newPolicy.name || !newPolicy.scopeValue) { alert('Name and scope value are required'); return; }
-    const policy = { ...newPolicy, id:'p'+Date.now(), enabled:true };
-    setPolicies(p => [...p, policy]);
-    setShowNewPolicy(false);
-    setNewPolicy({ name:'', scope:'channels', scopeValue:'', retentionDays:365, action:'delete' });
-    alert('Retention policy "'+policy.name+'" created. Messages older than '+policy.retentionDays+' days will be '+policy.action+'d automatically.');
+    alert('Retention enforcement is not active. The backend currently supports preview-only retention rules; no messages will be deleted or archived.');
   }
 
   function startWebinar() {
@@ -138,11 +133,11 @@ export default function EnterprisePage() {
             <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:20}}>
               <div>
                 <h2 style={{fontSize:16,fontWeight:700,color:'#0F172A',margin:'0 0 4px'}}>Message retention policies</h2>
-                <p style={{fontSize:15,color:'#64748B',margin:0}}>Automatically archive or delete messages after a defined period. Legal holds override retention policies.</p>
+                <p style={{fontSize:15,color:'#64748B',margin:0}}>Preview-only controls. Retention rules do not currently delete, hide, or archive messages.</p>
               </div>
-              <button onClick={() => setShowNewPolicy(true)}
-                style={{background:'#248046',border:'none',borderRadius:10,padding:'10px 20px',color:'#fff',fontSize:15,fontWeight:600,cursor:'pointer'}}>
-                + New policy
+              <button disabled title="Retention enforcement is preview-only" 
+                style={{background:'#94A3B8',border:'none',borderRadius:10,padding:'10px 20px',color:'#fff',fontSize:15,fontWeight:600,cursor:'not-allowed'}}>
+                New policy unavailable
               </button>
             </div>
 
@@ -186,6 +181,10 @@ export default function EnterprisePage() {
               </div>
             )}
 
+            <div style={{background:'#FFF7ED',border:'1px solid #FDBA74',borderRadius:10,padding:'12px 16px',marginBottom:14}}>
+              <p style={{fontSize:14,color:'#9A3412',margin:0,fontWeight:600}}>Preview mode — examples only</p>
+              <p style={{fontSize:13,color:'#9A3412',margin:'4px 0 0'}}>The backend labels retention as preview-only. These sample rows are not persisted policy state and do not enforce deletion or archiving. Do not use this screen as evidence of compliance enforcement.</p>
+            </div>
             <div style={{display:'flex',flexDirection:'column',gap:10}}>
               {policies.map((policy,i) => (
                 <div key={policy.id} style={{display:'flex',alignItems:'center',gap:14,padding:16,background:'rgba(15,23,42,0.02)',border:'1px solid rgba(15,23,42,0.06)',borderRadius:12}}>
@@ -214,12 +213,12 @@ export default function EnterprisePage() {
             </div>
 
             <div style={{...s.card,marginTop:16}}>
-              <h3 style={{fontSize:14,fontWeight:700,color:'#0F172A',marginBottom:12}}>Retention schedule</h3>
+              <h3 style={{fontSize:14,fontWeight:700,color:'#0F172A',marginBottom:12}}>Illustrative schedule (not active)</h3>
               <div style={{display:'grid',gridTemplateColumns:isMobile?'1fr':'1fr 1fr 1fr',gap:10}}>
                 {[
-                  {label:'Daily scan', time:'2:00 AM IST', next:'Tonight'},
-                  {label:'Messages evaluated', value:'All active policies'},
-                  {label:'Legal hold check', value:'Before every deletion'},
+                  {label:'Enforcement status', value:'Not active'},
+                  {label:'Messages evaluated', value:'Preview only'},
+                  {label:'Deletion / archive', value:'Not performed'},
                 ].map(item => (
                   <div key={item.label} style={{padding:12,background:'rgba(15,23,42,0.02)',borderRadius:10,border:'1px solid rgba(15,23,42,0.05)'}}>
                     <div style={{fontSize:14,color:'#64748B'}}>{item.label}</div>
