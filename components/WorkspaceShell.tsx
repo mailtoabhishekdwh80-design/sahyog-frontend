@@ -1072,6 +1072,7 @@ export default function WorkspaceShell() {
               { icon:'🛡️', label:'Security center', action: () => window.location.href='/security' },
               { icon:'📋', label:'Compliance', action: () => window.location.href='/compliance' },
               { icon:'🏢', label:'Enterprise', action: () => window.location.href='/enterprise' },
+              { icon:'🧭', label:'Enterprise console', action: () => window.location.href='/enterprise-console/sso' },
               { icon:'📱', label:'WhatsApp setup', action: () => window.location.href='/settings' },
             ].map((item, i) => (
               <button key={i} onClick={item.action}
