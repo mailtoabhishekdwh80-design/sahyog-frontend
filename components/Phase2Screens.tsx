@@ -7,7 +7,8 @@ type Screen='milestones'|'analytics'|'assistant'|'knowledge'|'actions'|'intellig
 type Board={id:string;name:string;workspace_name?:string;task_count?:number;completed_count?:number};
 type Task={id:string;title:string;status?:string;priority?:string;due_date?:string|null;completed_at?:string|null;assignees?:{id:string;name:string}[];board_id?:string;board_name?:string;list_name?:string};
 type Message={role:'user'|'assistant';content:string};
-const nav:{key:Screen;label:string;href:string;group:string}[]=[\n {key:'milestones',label:'Milestone Tracking',href:'/enterprise-console/milestones',group:'Projects'},
+const nav:{key:Screen;label:string;href:string;group:string}[]=[
+ {key:'milestones',label:'Milestone Tracking',href:'/enterprise-console/milestones',group:'Projects'},
  {key:'analytics',label:'Project Analytics',href:'/enterprise-console/analytics',group:'Projects'},
  {key:'assistant',label:'AI Assistant',href:'/enterprise-console/ai-assistant',group:'Intelligence'},
  {key:'knowledge',label:'Knowledge Search',href:'/enterprise-console/knowledge',group:'Intelligence'},
