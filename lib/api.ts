@@ -374,6 +374,17 @@ export const api = {
   recentActivity:   () => apiFetch('/users/me/activity'),
   dashboardStats:   () => apiFetch('/users/me/dashboard'),
 
+  // ITSM: incidents, service requests, SLA
+  itsmTickets:      (o: { type?: string; status?: string; priority?: string; assignee?: string; sla?: string; q?: string }) => apiFetch('/itsm/tickets?' + new URLSearchParams(Object.entries(o).filter(([, v]) => v) as any).toString()),
+  itsmCreate:       (body: any) => apiFetch('/itsm/tickets', { method: 'POST', body: JSON.stringify(body) }),
+  itsmTicket:       (id: string) => apiFetch('/itsm/tickets/' + id),
+  itsmUpdate:       (id: string, body: any) => apiFetch('/itsm/tickets/' + id, { method: 'PATCH', body: JSON.stringify(body) }),
+  itsmComment:      (id: string, body: any) => apiFetch('/itsm/tickets/' + id + '/comments', { method: 'POST', body: JSON.stringify(body) }),
+  itsmAgents:       () => apiFetch('/itsm/agents'),
+  itsmPolicies:     () => apiFetch('/itsm/sla-policies'),
+  itsmSavePolicies: (policies: any[]) => apiFetch('/itsm/sla-policies', { method: 'PUT', body: JSON.stringify({ policies }) }),
+  itsmDashboard:    (o: { days?: number; type?: string; tz?: string }) => apiFetch('/itsm/sla/dashboard?' + new URLSearchParams(Object.entries(o).filter(([, v]) => v !== undefined && v !== '').map(([k, v]) => [k, String(v)]) as any).toString()),
+
   // Governance: DLP + data classification (owners/admins)
   dlpDetectors:     () => apiFetch('/admin/dlp/detectors'),
   dlpPolicies:      () => apiFetch('/admin/dlp/policies'),

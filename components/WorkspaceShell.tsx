@@ -17,6 +17,7 @@ import AppSidebar from './AppSidebar';
 import HomeDashboard from './HomeDashboard';
 import { MilestonesScreen, ProjectAnalyticsScreen } from './ProjectScreens';
 import { DlpScreen, ClassificationScreen } from './GovernanceScreens';
+import { TicketsScreen, SlaDashboardScreen } from './ItsmScreens';
 import MeetingsToolbar from './MeetingsToolbar';
 import NewMeetingScreen from './NewMeetingScreen';
 
@@ -61,7 +62,7 @@ export default function WorkspaceShell() {
   const [boards,         setBoards]         = useState<Board[]>([]);
   const [activeChannel,  setActiveChannel]  = useState<Channel | null>(null);
   const [activeBoard,    setActiveBoard]    = useState<Board | null>(null);
-  const [activeView,     setActiveView]     = useState<'home'|'meetings'|'admin'|'milestones'|'analytics'|'dlp'|'classification'>('home');
+  const [activeView,     setActiveView]     = useState<'home'|'meetings'|'admin'|'milestones'|'analytics'|'dlp'|'classification'|'incidents'|'requests'|'sla'>('home');
   const [messages,       setMessages]       = useState<Message[]>([]);
   const [newMessage,     setNewMessage]     = useState('');
   const [sending,        setSending]        = useState(false);
@@ -961,6 +962,9 @@ export default function WorkspaceShell() {
         h={{
           home: () => { setActiveView('home'); setActiveChannel(null); setActiveBoard(null); setActiveDM(null); if (isMobile) setShowMobileSidebar(false); },
           newMeeting: () => { setActiveView('meetings'); setActiveChannel(null); setActiveBoard(null); setActiveDM(null); setNewMeetingToken(t => t + 1); if (isMobile) setShowMobileSidebar(false); },
+          incidents: () => { setActiveView('incidents'); setActiveChannel(null); setActiveBoard(null); setActiveDM(null); if (isMobile) setShowMobileSidebar(false); },
+          requests: () => { setActiveView('requests'); setActiveChannel(null); setActiveBoard(null); setActiveDM(null); if (isMobile) setShowMobileSidebar(false); },
+          sla: () => { setActiveView('sla'); setActiveChannel(null); setActiveBoard(null); setActiveDM(null); if (isMobile) setShowMobileSidebar(false); },
           dlp: () => { setActiveView('dlp'); setActiveChannel(null); setActiveBoard(null); setActiveDM(null); if (isMobile) setShowMobileSidebar(false); },
           classification: () => { setActiveView('classification'); setActiveChannel(null); setActiveBoard(null); setActiveDM(null); if (isMobile) setShowMobileSidebar(false); },
           milestones: () => { setActiveView('milestones'); setActiveChannel(null); setActiveBoard(null); setActiveDM(null); if (isMobile) setShowMobileSidebar(false); },
@@ -1441,6 +1445,9 @@ export default function WorkspaceShell() {
               onMeetings={() => { setActiveView('meetings'); setActiveChannel(null); setActiveBoard(null); setActiveDM(null); }}
               onNewBoard={() => createBoardFlow()} onInvite={() => { window.location.href = '/admin'; }} onAnalytics={() => setShowMeetingAnalytics(true)}
               onSettings={() => { window.location.href = '/settings'; }} onLogout={() => api.logout()} onTeamDirectory={() => { window.location.href = '/admin'; }} />}
+            {activeView === 'incidents' && <TicketsScreen type="incident" />}
+            {activeView === 'requests' && <TicketsScreen type="request" />}
+            {activeView === 'sla' && <SlaDashboardScreen />}
             {activeView === 'dlp' && <DlpScreen />}
             {activeView === 'classification' && <ClassificationScreen />}
             {activeView === 'milestones' && <MilestonesScreen boards={boards} />}

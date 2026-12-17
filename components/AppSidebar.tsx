@@ -165,6 +165,9 @@ export default function AppSidebar(props: {
         <Item icon="board" label="Enterprise console" onClick={h.enterpriseConsole} />
         <Item icon="shield" label="DLP policies" active={props.activeView === 'dlp' && !inChat} onClick={h.dlp} />
         <Item icon="tag" label="Data classification" active={props.activeView === 'classification' && !inChat} onClick={h.classification} />
+        <Item icon="bolt" label="Incidents" active={props.activeView === 'incidents' && !inChat} onClick={h.incidents} />
+        <Item icon="checkSquare" label="Service requests" active={props.activeView === 'requests' && !inChat} onClick={h.requests} />
+        <Item icon="chart" label="SLA dashboard" active={props.activeView === 'sla' && !inChat} onClick={h.sla} />
       </div>
 
       {/* user card */}
