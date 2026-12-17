@@ -21,6 +21,21 @@ type Board     = { id: string; name: string };
 type Message = { id: string; content: string; sender_name: string; sender_id: string; sent_at: string; is_edited?: boolean; is_pinned?: boolean; reply_count?: number; reactions?: Record<string, number>; channel_id?: string; };
 
 // ── Helpers ───────────────────────────────────────────────────
+// Escape untrusted message text before adding the small set of supported formatting tags.
+// This keeps user-supplied HTML inert when the formatted message is rendered as HTML.
+function escapeHtml(value: string) {
+  return value.replace(/[&<>"']/g, (char) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+  }[char] || char));
+}
+function isSafeHttpUrl(value: string) {
+  try {
+    const parsed = new URL(value);
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+  } catch {
+    return false;
+  }
+}
 function parseMentions(content: string) {
   return content.replace(/@(\w+)/g, '<span style="color:#34D399;font-weight:600">@$1</span>');
 }
@@ -35,15 +50,15 @@ function renderMessage(content: string) {
   const fileMatch = content.match(/^\[(image|file):(.+?)\]\((.+?)\)$/);
   if (fileMatch) {
     const [, type, name, url] = fileMatch;
-    if (type === 'image') return { isFile: true, isImage: true, name, url };
+    if (!isSafeHttpUrl(url)) return { isFile: false, html: formatContent(parseMentions(escapeHtml(content))) };\n    if (type === 'image') return { isFile: true, isImage: true, name, url };
     return { isFile: true, isImage: false, name, url };
   }
   // Detect GIF/image URLs sent directly
   if (/^https?:\/\/.+\.(gif|jpg|jpeg|png|webp)(\?.*)?$/i.test(content.trim()) ||
-      content.includes('giphy.com') || content.includes('tenor.com')) {
+      ((content.includes('giphy.com') || content.includes('tenor.com')) && isSafeHttpUrl(content.trim()))) {
     return { isFile: true, isImage: true, name: 'GIF', url: content.trim() };
   }
-  return { isFile: false, html: formatContent(parseMentions(content)) };
+  return { isFile: false, html: formatContent(parseMentions(escapeHtml(content))) };
 }
 
 // ── Main Component ────────────────────────────────────────────
