@@ -374,6 +374,21 @@ export const api = {
   recentActivity:   () => apiFetch('/users/me/activity'),
   dashboardStats:   () => apiFetch('/users/me/dashboard'),
 
+  // AI workplace intelligence
+  aiStatus:           () => apiFetch('/ai/status'),
+  aiSaveSettings:     (body: any) => apiFetch('/ai/settings', { method: 'PUT', body: JSON.stringify(body) }),
+  aiUsage:            (days: number) => apiFetch('/ai/usage?days=' + days),
+  aiAgents:           () => apiFetch('/ai/agents'),
+  aiAgentCreate:      (body: any) => apiFetch('/ai/agents', { method: 'POST', body: JSON.stringify(body) }),
+  aiAgentUpdate:      (id: string, body: any) => apiFetch('/ai/agents/' + id, { method: 'PATCH', body: JSON.stringify(body) }),
+  aiAgentDelete:      (id: string) => apiFetch('/ai/agents/' + id, { method: 'DELETE' }),
+  aiAssistant:        (body: any) => apiFetch('/ai/assistant', { method: 'POST', body: JSON.stringify(body) }),
+  aiKnowledgeSearch:  (q: string) => apiFetch('/ai/knowledge/search', { method: 'POST', body: JSON.stringify({ q }) }),
+  aiKnowledgeAnswer:  (q: string) => apiFetch('/ai/knowledge/answer', { method: 'POST', body: JSON.stringify({ q }) }),
+  aiActionItems:      (channelId: string, days: number) => apiFetch('/ai/action-items', { method: 'POST', body: JSON.stringify({ channelId, days }) }),
+  aiProjectIntel:     (boardId: string, narrative: boolean) => apiFetch('/ai/project-intel', { method: 'POST', body: JSON.stringify({ boardId, narrative }) }),
+  aiCreateTask:       (boardId: string, body: any) => apiFetch('/boards/' + boardId + '/tasks', { method: 'POST', body: JSON.stringify(body) }),
+
   // Workflows (owners/admins)
   wfList:   () => apiFetch('/workflows'),
   wfCreate: (body: any) => apiFetch('/workflows', { method: 'POST', body: JSON.stringify(body) }),

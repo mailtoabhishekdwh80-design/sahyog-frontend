@@ -168,6 +168,12 @@ export default function AppSidebar(props: {
         <Item icon="bolt" label="Incidents" active={props.activeView === 'incidents' && !inChat} onClick={h.incidents} />
         <Item icon="checkSquare" label="Service requests" active={props.activeView === 'requests' && !inChat} onClick={h.requests} />
         <Item icon="chart" label="SLA dashboard" active={props.activeView === 'sla' && !inChat} onClick={h.sla} />
+        <Item icon="bulb" label="AI assistant" active={props.activeView === 'ai_assistant' && !inChat} onClick={h.ai_assistant} />
+        <Item icon="search" label="Knowledge search" active={props.activeView === 'ai_search' && !inChat} onClick={h.ai_search} />
+        <Item icon="list" label="Action items" active={props.activeView === 'ai_actions' && !inChat} onClick={h.ai_actions} />
+        <Item icon="grid" label="Project intelligence" active={props.activeView === 'ai_project' && !inChat} onClick={h.ai_project} />
+        <Item icon="users" label="AI agents" active={props.activeView === 'ai_agents' && !inChat} onClick={h.ai_agents} />
+        <Item icon="clock" label="AI usage & cost" active={props.activeView === 'ai_usage' && !inChat} onClick={h.ai_usage} />
       </div>
 
       {/* user card */}

@@ -19,6 +19,7 @@ import { MilestonesScreen, ProjectAnalyticsScreen } from './ProjectScreens';
 import { DlpScreen, ClassificationScreen } from './GovernanceScreens';
 import { TicketsScreen, SlaDashboardScreen } from './ItsmScreens';
 import { WorkflowsScreen } from './WorkflowScreens';
+import { AiAssistantScreen, KnowledgeSearchScreen, ActionItemsScreen, ProjectIntelScreen, AiAgentsScreen, AiUsageScreen } from './AiScreens';
 import MeetingsToolbar from './MeetingsToolbar';
 import NewMeetingScreen from './NewMeetingScreen';
 
@@ -63,7 +64,7 @@ export default function WorkspaceShell() {
   const [boards,         setBoards]         = useState<Board[]>([]);
   const [activeChannel,  setActiveChannel]  = useState<Channel | null>(null);
   const [activeBoard,    setActiveBoard]    = useState<Board | null>(null);
-  const [activeView,     setActiveView]     = useState<'home'|'meetings'|'admin'|'milestones'|'analytics'|'dlp'|'classification'|'incidents'|'requests'|'sla'|'workflows'>('home');
+  const [activeView,     setActiveView]     = useState<'home'|'meetings'|'admin'|'milestones'|'analytics'|'dlp'|'classification'|'incidents'|'requests'|'sla'|'workflows'|'ai_assistant'|'ai_search'|'ai_actions'|'ai_project'|'ai_agents'|'ai_usage'>('home');
   const [messages,       setMessages]       = useState<Message[]>([]);
   const [newMessage,     setNewMessage]     = useState('');
   const [sending,        setSending]        = useState(false);
@@ -963,6 +964,12 @@ export default function WorkspaceShell() {
         h={{
           home: () => { setActiveView('home'); setActiveChannel(null); setActiveBoard(null); setActiveDM(null); if (isMobile) setShowMobileSidebar(false); },
           newMeeting: () => { setActiveView('meetings'); setActiveChannel(null); setActiveBoard(null); setActiveDM(null); setNewMeetingToken(t => t + 1); if (isMobile) setShowMobileSidebar(false); },
+          ai_assistant: () => { setActiveView('ai_assistant'); setActiveChannel(null); setActiveBoard(null); setActiveDM(null); if (isMobile) setShowMobileSidebar(false); },
+          ai_search: () => { setActiveView('ai_search'); setActiveChannel(null); setActiveBoard(null); setActiveDM(null); if (isMobile) setShowMobileSidebar(false); },
+          ai_actions: () => { setActiveView('ai_actions'); setActiveChannel(null); setActiveBoard(null); setActiveDM(null); if (isMobile) setShowMobileSidebar(false); },
+          ai_project: () => { setActiveView('ai_project'); setActiveChannel(null); setActiveBoard(null); setActiveDM(null); if (isMobile) setShowMobileSidebar(false); },
+          ai_agents: () => { setActiveView('ai_agents'); setActiveChannel(null); setActiveBoard(null); setActiveDM(null); if (isMobile) setShowMobileSidebar(false); },
+          ai_usage: () => { setActiveView('ai_usage'); setActiveChannel(null); setActiveBoard(null); setActiveDM(null); if (isMobile) setShowMobileSidebar(false); },
           incidents: () => { setActiveView('incidents'); setActiveChannel(null); setActiveBoard(null); setActiveDM(null); if (isMobile) setShowMobileSidebar(false); },
           requests: () => { setActiveView('requests'); setActiveChannel(null); setActiveBoard(null); setActiveDM(null); if (isMobile) setShowMobileSidebar(false); },
           sla: () => { setActiveView('sla'); setActiveChannel(null); setActiveBoard(null); setActiveDM(null); if (isMobile) setShowMobileSidebar(false); },
@@ -1446,6 +1453,12 @@ export default function WorkspaceShell() {
               onMeetings={() => { setActiveView('meetings'); setActiveChannel(null); setActiveBoard(null); setActiveDM(null); }}
               onNewBoard={() => createBoardFlow()} onInvite={() => { window.location.href = '/admin'; }} onAnalytics={() => setShowMeetingAnalytics(true)}
               onSettings={() => { window.location.href = '/settings'; }} onLogout={() => api.logout()} onTeamDirectory={() => { window.location.href = '/admin'; }} />}
+            {activeView === 'ai_assistant' && <AiAssistantScreen />}
+            {activeView === 'ai_search' && <KnowledgeSearchScreen />}
+            {activeView === 'ai_actions' && <ActionItemsScreen />}
+            {activeView === 'ai_project' && <ProjectIntelScreen />}
+            {activeView === 'ai_agents' && <AiAgentsScreen />}
+            {activeView === 'ai_usage' && <AiUsageScreen />}
             {activeView === 'workflows' && <WorkflowsScreen />}
             {activeView === 'incidents' && <TicketsScreen type="incident" />}
             {activeView === 'requests' && <TicketsScreen type="request" />}
