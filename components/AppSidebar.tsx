@@ -174,6 +174,9 @@ export default function AppSidebar(props: {
         <Item icon="grid" label="Project intelligence" active={props.activeView === 'ai_project' && !inChat} onClick={h.ai_project} />
         <Item icon="users" label="AI agents" active={props.activeView === 'ai_agents' && !inChat} onClick={h.ai_agents} />
         <Item icon="clock" label="AI usage & cost" active={props.activeView === 'ai_usage' && !inChat} onClick={h.ai_usage} />
+        <Item icon="bookmark" label="Subscription plans" active={props.activeView === 'bill_plans' && !inChat} onClick={h.bill_plans} />
+        <Item icon="fileText" label="Billing & invoices" active={props.activeView === 'bill_invoices' && !inChat} onClick={h.bill_invoices} />
+        <Item icon="chart" label="Usage analytics" active={props.activeView === 'bill_usage' && !inChat} onClick={h.bill_usage} />
       </div>
 
       {/* user card */}

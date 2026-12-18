@@ -374,6 +374,24 @@ export const api = {
   recentActivity:   () => apiFetch('/users/me/activity'),
   dashboardStats:   () => apiFetch('/users/me/dashboard'),
 
+  // Billing
+  billPlans:            () => apiFetch('/billing/plans'),
+  billSubscription:     () => apiFetch('/billing/subscription'),
+  billProfile:          () => apiFetch('/billing/profile'),
+  billProfileSave:      (body: any) => apiFetch('/billing/profile', { method: 'PUT', body: JSON.stringify(body) }),
+  billQuote:            (body: any) => apiFetch('/billing/quote', { method: 'POST', body: JSON.stringify(body) }),
+  billCheckout:         (body: any) => apiFetch('/billing/checkout', { method: 'POST', body: JSON.stringify(body) }),
+  billVerify:           (body: any) => apiFetch('/billing/verify', { method: 'POST', body: JSON.stringify(body) }),
+  billInvoices:         () => apiFetch('/billing/invoices'),
+  billInvoiceHtml:      (id: string) => apiFetch('/billing/invoices/' + id + '/html'),
+  billInvoiceVoid:      (id: string) => apiFetch('/billing/invoices/' + id + '/void', { method: 'POST' }),
+  billUsage:            (days: number) => apiFetch('/billing/usage?days=' + days),
+  billPlatPlans:        () => apiFetch('/billing/platform/plans'),
+  billPlatPlanCreate:   (body: any) => apiFetch('/billing/platform/plans', { method: 'POST', body: JSON.stringify(body) }),
+  billPlatPlanUpdate:   (id: string, body: any) => apiFetch('/billing/platform/plans/' + id, { method: 'PUT', body: JSON.stringify(body) }),
+  billPlatSupplier:     () => apiFetch('/billing/platform/supplier'),
+  billPlatSupplierSave: (body: any) => apiFetch('/billing/platform/supplier', { method: 'PUT', body: JSON.stringify(body) }),
+
   // AI workplace intelligence
   aiStatus:           () => apiFetch('/ai/status'),
   aiSaveSettings:     (body: any) => apiFetch('/ai/settings', { method: 'PUT', body: JSON.stringify(body) }),

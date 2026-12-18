@@ -20,6 +20,7 @@ import { DlpScreen, ClassificationScreen } from './GovernanceScreens';
 import { TicketsScreen, SlaDashboardScreen } from './ItsmScreens';
 import { WorkflowsScreen } from './WorkflowScreens';
 import { AiAssistantScreen, KnowledgeSearchScreen, ActionItemsScreen, ProjectIntelScreen, AiAgentsScreen, AiUsageScreen } from './AiScreens';
+import { SubscriptionPlansScreen, BillingInvoicesScreen, UsageAnalyticsScreen } from './BillingScreens';
 import MeetingsToolbar from './MeetingsToolbar';
 import NewMeetingScreen from './NewMeetingScreen';
 
@@ -64,7 +65,7 @@ export default function WorkspaceShell() {
   const [boards,         setBoards]         = useState<Board[]>([]);
   const [activeChannel,  setActiveChannel]  = useState<Channel | null>(null);
   const [activeBoard,    setActiveBoard]    = useState<Board | null>(null);
-  const [activeView,     setActiveView]     = useState<'home'|'meetings'|'admin'|'milestones'|'analytics'|'dlp'|'classification'|'incidents'|'requests'|'sla'|'workflows'|'ai_assistant'|'ai_search'|'ai_actions'|'ai_project'|'ai_agents'|'ai_usage'>('home');
+  const [activeView,     setActiveView]     = useState<'home'|'meetings'|'admin'|'milestones'|'analytics'|'dlp'|'classification'|'incidents'|'requests'|'sla'|'workflows'|'ai_assistant'|'ai_search'|'ai_actions'|'ai_project'|'ai_agents'|'ai_usage'|'bill_plans'|'bill_invoices'|'bill_usage'>('home');
   const [messages,       setMessages]       = useState<Message[]>([]);
   const [newMessage,     setNewMessage]     = useState('');
   const [sending,        setSending]        = useState(false);
@@ -964,6 +965,9 @@ export default function WorkspaceShell() {
         h={{
           home: () => { setActiveView('home'); setActiveChannel(null); setActiveBoard(null); setActiveDM(null); if (isMobile) setShowMobileSidebar(false); },
           newMeeting: () => { setActiveView('meetings'); setActiveChannel(null); setActiveBoard(null); setActiveDM(null); setNewMeetingToken(t => t + 1); if (isMobile) setShowMobileSidebar(false); },
+          bill_plans: () => { setActiveView('bill_plans'); setActiveChannel(null); setActiveBoard(null); setActiveDM(null); if (isMobile) setShowMobileSidebar(false); },
+          bill_invoices: () => { setActiveView('bill_invoices'); setActiveChannel(null); setActiveBoard(null); setActiveDM(null); if (isMobile) setShowMobileSidebar(false); },
+          bill_usage: () => { setActiveView('bill_usage'); setActiveChannel(null); setActiveBoard(null); setActiveDM(null); if (isMobile) setShowMobileSidebar(false); },
           ai_assistant: () => { setActiveView('ai_assistant'); setActiveChannel(null); setActiveBoard(null); setActiveDM(null); if (isMobile) setShowMobileSidebar(false); },
           ai_search: () => { setActiveView('ai_search'); setActiveChannel(null); setActiveBoard(null); setActiveDM(null); if (isMobile) setShowMobileSidebar(false); },
           ai_actions: () => { setActiveView('ai_actions'); setActiveChannel(null); setActiveBoard(null); setActiveDM(null); if (isMobile) setShowMobileSidebar(false); },
@@ -1453,6 +1457,9 @@ export default function WorkspaceShell() {
               onMeetings={() => { setActiveView('meetings'); setActiveChannel(null); setActiveBoard(null); setActiveDM(null); }}
               onNewBoard={() => createBoardFlow()} onInvite={() => { window.location.href = '/admin'; }} onAnalytics={() => setShowMeetingAnalytics(true)}
               onSettings={() => { window.location.href = '/settings'; }} onLogout={() => api.logout()} onTeamDirectory={() => { window.location.href = '/admin'; }} />}
+            {activeView === 'bill_plans' && <SubscriptionPlansScreen />}
+            {activeView === 'bill_invoices' && <BillingInvoicesScreen />}
+            {activeView === 'bill_usage' && <UsageAnalyticsScreen />}
             {activeView === 'ai_assistant' && <AiAssistantScreen />}
             {activeView === 'ai_search' && <KnowledgeSearchScreen />}
             {activeView === 'ai_actions' && <ActionItemsScreen />}
